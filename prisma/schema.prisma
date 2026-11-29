@@ -1,0 +1,76 @@
+// FREQ — esquema de datos
+// PostgreSQL (Supabase / Neon / local) + Prisma ORM.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Conexión directa (puerto 5432) para migraciones y `db push`.
+  // En Supabase, DATABASE_URL apunta al pooler (6543) y DIRECT_URL al host directo.
+  directUrl = env("DIRECT_URL")
+}
+
+enum SwipeAction {
+  LIKE
+  DISLIKE
+  NONE
+}
+
+/// Oyente de FREQ. Autenticación por credenciales (email + contraseña).
+model User {
+  id           String            @id @default(uuid()) @db.Uuid
+  username     String            @unique
+  email        String            @unique
+  passwordHash String
+  /// Invierte la dirección del swipe: derecha = descartar, izquierda = like.
+  invertSwipe  Boolean           @default(false)
+  createdAt    DateTime          @default(now())
+  interactions UserInteraction[]
+}
+
+/// Caché local de pistas resueltas desde Last.fm / YouTube / iTunes / Deezer.
+model Track {
+  id             String            @id @default(uuid()) @db.Uuid
+  /// Identificador estable y único (hash artista+título o ISRC).
+  externalId     String            @unique
+  title          String
+  artist         String
+  album          String?
+  releaseYear    Int?
+  coverUrl       String
+  /// Preview de audio de 30 s (iTunes / Deezer).
+  previewUrl     String?
+  /// Videoclip oficial de YouTube, si se conoce.
+  youtubeVideoId String?
+  genres         String[]          @default([])
+  createdAt      DateTime          @default(now())
+  interactions   UserInteraction[]
+
+  @@index([artist])
+  @@index([title])
+  @@index([createdAt])
+}
+
+/// Veredicto de un usuario sobre una pista: swipe, estrellas y biblioteca.
+model UserInteraction {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String      @db.Uuid
+  trackId     String      @db.Uuid
+  swipeAction SwipeAction @default(NONE)
+  /// 0.5 – 5.0 en incrementos de 0.5. Null = sin calificar.
+  rating      Float?
+  inLibrary   Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, trackId])
+  @@index([updatedAt, rating])
+  @@index([userId, inLibrary])
+  @@index([trackId])
+}
