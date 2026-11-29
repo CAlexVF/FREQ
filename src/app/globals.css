@@ -1,0 +1,534 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  border-color: #22222a;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: #09090b;
+  color: #fafafa;
+}
+
+/* Luz ambiental fija: da profundidad al negro sin competir con el contenido. */
+body {
+  background-image:
+    radial-gradient(900px 520px at 10% -10%, rgba(16, 185, 129, 0.11), transparent 62%),
+    radial-gradient(820px 480px at 94% 2%, rgba(99, 102, 241, 0.08), transparent 64%),
+    radial-gradient(760px 620px at 50% 118%, rgba(245, 158, 11, 0.05), transparent 62%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: rgba(16, 185, 129, 0.28);
+  color: #fafafa;
+}
+
+/* Scrollbar discreto, coherente con la paleta obsidiana. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #22222a;
+  border-radius: 999px;
+  border: 2px solid #09090b;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #34343f;
+  }
+
+:focus-visible {
+  outline: 2px solid rgba(16, 185, 129, 0.7);
+  outline-offset: 2px;
+}
+
+@layer utilities {
+  .glass {
+    background-color: rgba(18, 18, 22, 0.72);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+
+  .surface-card {
+    background-color: #121216;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 20px 44px -36px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Regla fina con acento: separa secciones sin cortar la vista. */
+  .hairline {
+    height: 1px;
+    background-image: linear-gradient(
+      90deg,
+      rgba(16, 185, 129, 0.55) 0%,
+      rgba(255, 255, 255, 0.12) 30%,
+      rgba(255, 255, 255, 0) 92%
+    );
+  }
+
+  .panel {
+    background-color: #121216;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 24px 60px -40px rgba(0, 0, 0, 0.95);
+  }
+
+  .ring-inset-soft {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+
+  .hide-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .grain {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+}
+
+/* ------------------------------ Lobby ------------------------------------ */
+
+/* Dos placas fotográficas fundidas con paneo lento: fondo cinematográfico. */
+.lobby-plate {
+  position: absolute;
+  inset: -8%;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  animation:
+    lobby-fade 26s ease-in-out infinite,
+    lobby-pan 44s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.lobby-plate-1 {
+  background-image: url("/lobby/lobby-1.jpg");
+}
+
+.lobby-plate-2 {
+  background-image: url("/lobby/lobby-2.jpg");
+  animation-delay: -13s, -11s;
+}
+
+@keyframes lobby-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  9%,
+  44% {
+    opacity: 0.62;
+  }
+  55% {
+    opacity: 0;
+  }
+}
+
+@keyframes lobby-pan {
+  0%,
+  100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.12) translate3d(1.5%, -1.5%, 0);
+  }
+}
+
+/* ------------------------- Luz ambiental reactiva ------------------------- */
+
+/* El escenario vive detrás de todo; cambia de paleta y ritmo según el género. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 1200ms ease;
+}
+
+.ambient[data-playing="false"] {
+  opacity: 0.45;
+}
+
+.ambient-glow {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(120px) hue-rotate(var(--amb-hue, 0deg));
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--amb-1, rgba(16, 185, 129, 0.4)) 0%,
+    transparent 68%
+  );
+  opacity: calc(0.3 + var(--amb-intensity, 0.7) * 0.45);
+  will-change: transform, opacity;
+  transition: background 900ms ease;
+}
+
+.ambient-glow-1 {
+  top: -16%;
+  left: calc(-10% + var(--amb-shift, 0%));
+  width: 62vmax;
+  height: 62vmax;
+}
+
+.ambient-glow-2 {
+  top: -4%;
+  right: calc(-14% - var(--amb-shift, 0%));
+  width: 54vmax;
+  height: 46vmax;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--amb-2, rgba(99, 102, 241, 0.35)) 0%,
+    transparent 70%
+  );
+}
+
+.ambient-glow-3 {
+  bottom: -26%;
+  left: calc(18% + var(--amb-shift, 0%));
+  width: 66vmax;
+  height: 42vmax;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    var(--amb-3, rgba(245, 158, 11, 0.2)) 0%,
+    transparent 72%
+  );
+  opacity: calc(0.18 + var(--amb-intensity, 0.7) * 0.32);
+}
+
+/* Barrido cónico: da la sensación de focos girando en las pistas movidas. */
+.ambient-sweep {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--amb-1, #10b981) 30deg,
+    transparent 100deg,
+    transparent 190deg,
+    var(--amb-2, #6366f1) 230deg,
+    transparent 300deg
+  );
+  filter: blur(80px) hue-rotate(var(--amb-hue, 0deg));
+  opacity: 0;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  transition: opacity 800ms ease;
+}
+
+/* Anillos de pulso: solo aparecen en los géneros de alta energía. */
+.ambient-rings {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.ambient-rings span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44vmax;
+  height: 44vmax;
+  margin: -22vmax 0 0 -22vmax;
+  border-radius: 999px;
+  border: 1px solid var(--amb-1, #10b981);
+  opacity: 0;
+}
+
+/* Enérgico: latido rápido, barrido y anillos. */
+.ambient[data-mood="pulse"] .ambient-sweep {
+  opacity: 0.48;
+  animation: ambient-spin calc(var(--amb-speed) * 8) linear infinite;
+}
+
+.ambient[data-mood="pulse"] .ambient-glow-1 {
+  animation: ambient-beat var(--amb-speed) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ambient[data-mood="pulse"] .ambient-glow-2 {
+  animation: ambient-beat calc(var(--amb-speed) * 1.5) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: calc(var(--amb-speed) * -0.7);
+}
+
+.ambient[data-mood="pulse"] .ambient-glow-3 {
+  animation: ambient-throb calc(var(--amb-speed) * 3) ease-in-out infinite;
+}
+
+.ambient[data-mood="pulse"] .ambient-rings {
+  display: block;
+}
+
+.ambient[data-mood="pulse"] .ambient-rings span {
+  animation: ambient-ring calc(var(--amb-speed) * 2.4) ease-out infinite;
+}
+
+.ambient[data-mood="pulse"] .ambient-rings span:nth-child(2) {
+  animation-delay: calc(var(--amb-speed) * 0.8);
+}
+
+.ambient[data-mood="pulse"] .ambient-rings span:nth-child(3) {
+  animation-delay: calc(var(--amb-speed) * 1.6);
+}
+
+/* Intermedio: deriva lenta con un barrido tenue. */
+.ambient[data-mood="flow"] .ambient-glow-1 {
+  animation: ambient-drift-a calc(var(--amb-speed) * 3.5) ease-in-out infinite;
+}
+
+.ambient[data-mood="flow"] .ambient-glow-2 {
+  animation: ambient-drift-b calc(var(--amb-speed) * 4.2) ease-in-out infinite;
+}
+
+.ambient[data-mood="flow"] .ambient-glow-3 {
+  animation: ambient-breathe calc(var(--amb-speed) * 5) ease-in-out infinite;
+}
+
+.ambient[data-mood="flow"] .ambient-sweep {
+  opacity: 0.16;
+  animation: ambient-spin calc(var(--amb-speed) * 14) linear infinite;
+}
+
+/* Lento / romántico: halos muy difusos que respiran y casi no se mueven. */
+.ambient[data-mood="drift"] .ambient-glow {
+  filter: blur(130px) hue-rotate(var(--amb-hue, 0deg));
+}
+
+/* Velo lento de extremo a extremo: el modo romántico se lee incluso en móvil. */
+.ambient[data-mood="drift"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, var(--amb-2, rgba(139, 92, 246, 0.38)), transparent 62%),
+    radial-gradient(110% 70% at 50% 110%, var(--amb-1, rgba(236, 72, 153, 0.4)), transparent 66%);
+  opacity: 0.4;
+  animation: ambient-veil calc(var(--amb-speed) * 2.5) ease-in-out infinite;
+}
+
+.ambient[data-mood="drift"] .ambient-glow-1 {
+  animation: ambient-breathe calc(var(--amb-speed) * 2.2) ease-in-out infinite;
+}
+
+.ambient[data-mood="drift"] .ambient-glow-2 {
+  animation: ambient-drift-b calc(var(--amb-speed) * 2.8) ease-in-out infinite;
+}
+
+.ambient[data-mood="drift"] .ambient-glow-3 {
+  animation: ambient-breathe calc(var(--amb-speed) * 3.4) ease-in-out infinite reverse;
+}
+
+@keyframes ambient-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ambient-beat {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+  14% {
+    transform: scale(1.14) translate3d(1.5%, -2%, 0);
+    opacity: 0.9;
+  }
+  28% {
+    transform: scale(0.97) translate3d(0, 1%, 0);
+    opacity: 0.5;
+  }
+  44% {
+    transform: scale(1.09) translate3d(-2%, -0.5%, 0);
+    opacity: 0.8;
+  }
+  66% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.45;
+  }
+}
+
+@keyframes ambient-throb {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ambient-drift-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 4%, 0) scale(1.08);
+  }
+}
+
+@keyframes ambient-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(-7%, -3%, 0) scale(0.96);
+  }
+}
+
+@keyframes ambient-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes ambient-veil {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes ambient-ring {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.35);
+  }
+  70% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* Bloques de carga: un barrido suave en vez de un pulso plano. */
+.skeleton {
+  background-color: rgba(255, 255, 255, 0.05);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Rango de audio personalizado (modo Audio). */
+input[type="range"].freq-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #10b981 var(--progress, 0%), #22222a var(--progress, 0%));
+  cursor: pointer;
+}
+
+input[type="range"].freq-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  width: 12px;
+  border-radius: 999px;
+  background: #fafafa;
+  border: none;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+}
+
+input[type="range"].freq-range::-moz-range-thumb {
+  height: 12px;
+  width: 12px;
+  border: none;
+  border-radius: 999px;
+  background: #fafafa;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-glow,
+  .ambient-sweep,
+  .ambient-rings span,
+  .ambient[data-mood="drift"]::after {
+    animation: none !important;
+  }
+
+  .lobby-plate {
+    animation: none !important;
+  }
+
+  .lobby-plate-1 {
+    opacity: 0.5;
+  }
+
+  .lobby-plate-2 {
+    opacity: 0.22;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
